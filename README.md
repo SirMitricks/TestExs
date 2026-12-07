@@ -3,7 +3,7 @@
 Простой сайт с каталогом товаров и защищённой админ-панелью.
 
 - **Frontend:** React + TypeScript (Vite, react-router), Tailwind CSS v4
-- **Backend:** Express, cors, pg, JWT (jsonwebtoken), bcryptjs
+- **Backend:** Express, cors, pg, express-session (вход через сессии и cookie), bcryptjs
 - **База данных:** PostgreSQL
 
 ## Возможности
@@ -20,7 +20,7 @@
 | `DELETE` | `/api/products/:id`   | только admin    |
 
 Права проверяются дважды: на клиенте (`ProtectedRoute`) и на сервере (middleware `auth` + `adminOnly`).
-Без токена сервер отвечает `401`, с токеном обычного пользователя — `403`.
+Без входа сервер отвечает `401`, обычному пользователю — `403`.
 
 ## Запуск
 
@@ -38,7 +38,7 @@
 
 ### 2. Сервер
 
-Настройки подключения к БД, порт и JWT-секрет лежат в начале `server/index.js`.
+Настройки подключения к БД, порт, адрес клиента и секрет сессии лежат в начале `server/index.js`.
 
 ```bash
 cd server
@@ -58,9 +58,9 @@ npm run dev               # http://localhost:5173
 
 ```
 db.sql                      таблицы users, products и тестовые данные
-server/index.js             весь бэкенд: Express, cors, pg, JWT, маршруты
+server/index.js             весь бэкенд: Express, cors, pg, сессии, маршруты
 client/
-  src/AuthContext.tsx       хранение токена и пользователя
+  src/AuthContext.tsx       текущий пользователь (берётся с сервера через /api/auth/me)
   src/components/           Header, AuthModal, ProductCard, ProtectedRoute
   src/pages/Home.tsx        каталог карточек
   src/pages/Admin.tsx       админ-панель с тремя запросами

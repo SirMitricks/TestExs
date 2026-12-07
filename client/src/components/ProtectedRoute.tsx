@@ -11,8 +11,10 @@ interface Props {
 // Пускает только авторизованных (и, если указано, с нужной ролью).
 // Это защита интерфейса; настоящая проверка прав — на сервере.
 export default function ProtectedRoute({ children, role }: Props) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
 
+  // Пока не узнали у сервера, вошёл ли пользователь, ничего не решаем
+  if (loading) return <p className="text-stone-500">Загрузка…</p>;
   if (!user) return <Navigate to="/?auth=login" replace />;
   if (role && user.role !== role) return <Navigate to="/forbidden" replace />;
 

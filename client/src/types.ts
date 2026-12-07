@@ -12,8 +12,3 @@ export interface Product {
   price: number;
   created_at: string;
 }
-
-export interface AuthResponse {
-  token: string;
-  user: User;
-}

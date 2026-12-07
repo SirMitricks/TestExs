@@ -1,12 +1,13 @@
 import express from 'express';
 import cors from 'cors';
+import session from 'express-session';
 import pg from 'pg';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
 
 // ===== Настройки (поменяй под себя) =====
 const PORT = 5000;
-const JWT_SECRET = 'testexs_secret_key';
+const CLIENT_URL = 'http://localhost:5173';
+const SESSION_SECRET = 'testexs_session_secret';
 const db = new pg.Pool({
   host: 'localhost',
   port: 5432,
@@ -16,33 +17,40 @@ const db = new pg.Pool({
 });
 
 const app = express();
-app.use(cors());
+
+// credentials: true — чтобы браузер отправлял cookie с сессией
+app.use(cors({ origin: CLIENT_URL, credentials: true }));
 app.use(express.json());
 
-// ===== Проверка токена и роли =====
+// Сессия хранится на сервере, у браузера только cookie с её id
+app.use(
+  session({
+    secret: SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: { httpOnly: true, sameSite: 'lax', maxAge: 2 * 60 * 60 * 1000 }, // 2 часа
+  }),
+);
+
+// ===== Проверка входа и роли =====
 function auth(req, res, next) {
-  const token = (req.headers.authorization || '').replace('Bearer ', '');
-  try {
-    req.user = jwt.verify(token, JWT_SECRET);
-    next();
-  } catch {
-    res.status(401).json({ message: 'Требуется авторизация' });
-  }
+  if (!req.session.user) return res.status(401).json({ message: 'Требуется авторизация' });
+  next();
 }
 
 function adminOnly(req, res, next) {
-  if (req.user.role !== 'admin') {
+  if (req.session.user.role !== 'admin') {
     return res.status(403).json({ message: 'Доступ только для администратора' });
   }
   next();
 }
 
-function makeToken(user) {
-  const payload = { id: user.id, login: user.login, role: user.role };
-  return { token: jwt.sign(payload, JWT_SECRET, { expiresIn: '2h' }), user: payload };
+function saveUser(req, user) {
+  req.session.user = { id: user.id, login: user.login, role: user.role };
+  return req.session.user;
 }
 
-// ===== Регистрация и вход =====
+// ===== Регистрация, вход, выход =====
 app.post('/api/auth/register', async (req, res) => {
   const { login, password } = req.body;
   if (!login || !password) return res.status(400).json({ message: 'Введите логин и пароль' });
@@ -55,7 +63,7 @@ app.post('/api/auth/register', async (req, res) => {
     "INSERT INTO users (login, password_hash, role) VALUES ($1, $2, 'user') RETURNING id, login, role",
     [login, hash],
   );
-  res.status(201).json(makeToken(rows[0]));
+  res.status(201).json(saveUser(req, rows[0]));
 });
 
 app.post('/api/auth/login', async (req, res) => {
@@ -66,7 +74,19 @@ app.post('/api/auth/login', async (req, res) => {
   if (!user || !(await bcrypt.compare(password || '', user.password_hash))) {
     return res.status(401).json({ message: 'Неверный логин или пароль' });
   }
-  res.json(makeToken(user));
+  res.json(saveUser(req, user));
+});
+
+// Кто сейчас вошёл (нужно клиенту после перезагрузки страницы)
+app.get('/api/auth/me', (req, res) => {
+  res.json(req.session.user || null);
+});
+
+app.post('/api/auth/logout', (req, res) => {
+  req.session.destroy(() => {
+    res.clearCookie('connect.sid');
+    res.json({ message: 'Вы вышли' });
+  });
 });
 
 // ===== Товары =====

@@ -1,55 +1,46 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { api } from './api/client';
-import type { AuthResponse, User } from './types';
+import type { User } from './types';
 
 interface AuthContextValue {
   user: User | null;
-  token: string | null;
+  loading: boolean;
   login: (login: string, password: string) => Promise<User>;
   register: (login: string, password: string) => Promise<User>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-// Проверяем, не истёк ли токен (exp в payload JWT)
-function isTokenValid(token: string): boolean {
-  try {
-    const payload = JSON.parse(atob(token.split('.')[1]));
-    return typeof payload.exp === 'number' && payload.exp * 1000 > Date.now();
-  } catch {
-    return false;
-  }
-}
-
-function loadSaved(): AuthResponse | null {
-  try {
-    const raw = localStorage.getItem('auth');
-    if (!raw) return null;
-    const saved = JSON.parse(raw) as AuthResponse;
-    return isTokenValid(saved.token) ? saved : null;
-  } catch {
-    return null;
-  }
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [auth, setAuth] = useState<AuthResponse | null>(loadSaved);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const save = (data: AuthResponse) => {
-    setAuth(data);
-    localStorage.setItem('auth', JSON.stringify(data));
-    return data.user;
-  };
+  // При загрузке страницы спрашиваем сервер, есть ли активная сессия
+  useEffect(() => {
+    api
+      .me()
+      .then(setUser)
+      .catch(() => setUser(null))
+      .finally(() => setLoading(false));
+  }, []);
 
   const value: AuthContextValue = {
-    user: auth?.user ?? null,
-    token: auth?.token ?? null,
-    login: async (l, p) => save(await api.login(l, p)),
-    register: async (l, p) => save(await api.register(l, p)),
-    logout: () => {
-      setAuth(null);
-      localStorage.removeItem('auth');
+    user,
+    loading,
+    login: async (l, p) => {
+      const u = await api.login(l, p);
+      setUser(u);
+      return u;
+    },
+    register: async (l, p) => {
+      const u = await api.register(l, p);
+      setUser(u);
+      return u;
+    },
+    logout: async () => {
+      await api.logout().catch(() => {});
+      setUser(null);
     },
   };
 
