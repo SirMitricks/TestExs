@@ -19,28 +19,15 @@
 | `POST`   | `/api/products`       | только admin    |
 | `DELETE` | `/api/products/:id`   | только admin    |
 
-Права проверяются дважды: на клиенте (`ProtectedRoute`) и на сервере (middleware `requireAuth` + `requireAdmin`).
+Права проверяются дважды: на клиенте (`ProtectedRoute`) и на сервере (middleware `auth` + `adminOnly`).
 Без токена сервер отвечает `401`, с токеном обычного пользователя — `403`.
 
 ## Запуск
 
 ### 1. База данных
 
-Создайте базу в PostgreSQL:
-
-```sql
-CREATE DATABASE testexs;
-```
-
-### 2. Сервер
-
-```bash
-cd server
-cp .env.example .env      # укажите свой DATABASE_URL и JWT_SECRET
-npm install
-npm run db:init           # создаст таблицы и тестовых пользователей
-npm run dev               # http://localhost:5000
-```
+1. Создай базу `testexs` в PostgreSQL.
+2. Открой `db.sql` в DBeaver и выполни скрипт целиком (Alt+X).
 
 Тестовые пользователи:
 
@@ -49,11 +36,20 @@ npm run dev               # http://localhost:5000
 | `admin` | `admin123` | admin |
 | `user`  | `user123`  | user  |
 
+### 2. Сервер
+
+Настройки подключения к БД, порт и JWT-секрет лежат в начале `server/index.js`.
+
+```bash
+cd server
+npm install
+npm run dev               # http://localhost:5000
+```
+
 ### 3. Клиент
 
 ```bash
 cd client
-cp .env.example .env
 npm install
 npm run dev               # http://localhost:5173
 ```
@@ -61,13 +57,8 @@ npm run dev               # http://localhost:5173
 ## Структура
 
 ```
-server/
-  db/schema.sql             таблицы users и products
-  src/index.js              Express, cors, подключение маршрутов
-  src/initDb.js             создание таблиц и тестовых данных
-  src/middleware/auth.js    проверка JWT и роли admin
-  src/routes/auth.js        /api/auth/login, /api/auth/register
-  src/routes/products.js    GET / POST / DELETE /api/products
+db.sql                      таблицы users, products и тестовые данные
+server/index.js             весь бэкенд: Express, cors, pg, JWT, маршруты
 client/
   src/AuthContext.tsx       хранение токена и пользователя
   src/components/           Header, AuthModal, ProductCard, ProtectedRoute
