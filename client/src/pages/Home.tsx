@@ -18,14 +18,14 @@ export default function Home() {
 
   return (
     <section>
-      <h1>Каталог</h1>
-      <p className="muted">Список доступен всем, без входа (GET /api/products).</p>
+      <h1 className="text-3xl font-bold">Каталог</h1>
+      <p className="mb-4 mt-1 text-sm text-stone-500">Список доступен всем, без входа (GET /api/products).</p>
 
       {loading && <p>Загрузка…</p>}
-      {error && <p className="error">{error}</p>}
-      {!loading && !error && products.length === 0 && <p className="muted">Товаров пока нет.</p>}
+      {error && <p className="text-red-600">{error}</p>}
+      {!loading && !error && products.length === 0 && <p className="text-stone-500">Товаров пока нет.</p>}
 
-      <div className="grid">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
         {products.map((p) => (
           <ProductCard key={p.id} product={p} />
         ))}

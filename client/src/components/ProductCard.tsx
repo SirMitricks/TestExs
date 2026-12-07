@@ -10,15 +10,24 @@ const formatPrice = (n: number) =>
 
 export default function ProductCard({ product, onDelete }: Props) {
   return (
-    <article className="card">
-      <div className="card-thumb">{product.name.charAt(0).toUpperCase()}</div>
-      <div className="card-body">
-        <h3>{product.name}</h3>
-        <p className="price">{formatPrice(product.price)}</p>
-        <p className="muted">#{product.id} · {new Date(product.created_at).toLocaleDateString('ru-RU')}</p>
+    <article className="flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white transition hover:-translate-y-0.5 hover:shadow-lg">
+      <div className="grid h-28 place-items-center bg-gradient-to-br from-accent-light to-orange-50 text-4xl font-bold text-accent">
+        {product.name.charAt(0).toUpperCase()}
       </div>
+
+      <div className="flex-1 p-4">
+        <h3 className="font-semibold">{product.name}</h3>
+        <p className="mt-1 text-lg font-semibold">{formatPrice(product.price)}</p>
+        <p className="mt-1 text-xs text-stone-500">
+          #{product.id} · {new Date(product.created_at).toLocaleDateString('ru-RU')}
+        </p>
+      </div>
+
       {onDelete && (
-        <button className="btn btn-danger" onClick={() => onDelete(product.id)}>
+        <button
+          onClick={() => onDelete(product.id)}
+          className="mx-4 mb-4 rounded-lg border border-red-200 py-1.5 text-red-600 hover:bg-red-600 hover:text-white"
+        >
           Удалить
         </button>
       )}

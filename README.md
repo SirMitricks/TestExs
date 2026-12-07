@@ -2,7 +2,7 @@
 
 Простой сайт с каталогом товаров и защищённой админ-панелью.
 
-- **Frontend:** React + TypeScript (Vite, react-router)
+- **Frontend:** React + TypeScript (Vite, react-router), Tailwind CSS v4
 - **Backend:** Express, cors, pg, JWT (jsonwebtoken), bcryptjs
 - **База данных:** PostgreSQL
 

@@ -17,7 +17,7 @@ export default function App() {
   return (
     <>
       <Header onOpenAuth={openAuth} />
-      <main className="container">
+      <main className="mx-auto max-w-6xl px-5 pb-12 pt-6">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route
@@ -31,10 +31,10 @@ export default function App() {
           <Route
             path="/forbidden"
             element={
-              <section>
-                <h1>403</h1>
-                <p>Эта страница доступна только администратору.</p>
-                <Link to="/">На главную</Link>
+              <section className="py-16 text-center">
+                <h1 className="text-5xl font-bold text-accent">403</h1>
+                <p className="mt-2 text-stone-600">Эта страница доступна только администратору.</p>
+                <Link to="/" className="mt-4 inline-block text-accent underline">На главную</Link>
               </section>
             }
           />
