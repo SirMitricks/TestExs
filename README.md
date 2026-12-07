@@ -3,7 +3,7 @@
 Простой сайт с каталогом товаров и защищённой админ-панелью.
 
 - **Frontend:** React + TypeScript (Vite, react-router), Tailwind CSS v4
-- **Backend:** Express, cors, pg, express-session (вход через сессии и cookie), bcryptjs
+- **Backend:** Express, cors, pg
 - **База данных:** PostgreSQL
 
 ## Возможности
@@ -19,7 +19,9 @@
 | `POST`   | `/api/products`       | только admin    |
 | `DELETE` | `/api/products/:id`   | только admin    |
 
-Права проверяются дважды: на клиенте (`ProtectedRoute`) и на сервере (middleware `auth` + `adminOnly`).
+Вход — простая проверка логина и пароля по таблице `users` (пароли хранятся открытым текстом).
+Для POST и DELETE клиент отправляет логин и пароль в заголовках `x-login` и `x-password`,
+и сервер каждый раз проверяет их заново (middleware `adminOnly`). На клиенте страница дополнительно закрыта `ProtectedRoute`.
 Без входа сервер отвечает `401`, обычному пользователю — `403`.
 
 ## Запуск
@@ -38,7 +40,7 @@
 
 ### 2. Сервер
 
-Настройки подключения к БД, порт, адрес клиента и секрет сессии лежат в начале `server/index.js`.
+Настройки подключения к БД и порт лежат в начале `server/index.js`.
 
 ```bash
 cd server
@@ -58,9 +60,9 @@ npm run dev               # http://localhost:5173
 
 ```
 db.sql                      таблицы users, products и тестовые данные
-server/index.js             весь бэкенд: Express, cors, pg, сессии, маршруты
+server/index.js             весь бэкенд: Express, cors, pg, маршруты
 client/
-  src/AuthContext.tsx       текущий пользователь (берётся с сервера через /api/auth/me)
+  src/AuthContext.tsx       текущий пользователь, логин и пароль (в localStorage до выхода)
   src/components/           Header, AuthModal, ProductCard, ProtectedRoute
   src/pages/Home.tsx        каталог карточек
   src/pages/Admin.tsx       админ-панель с тремя запросами

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { api } from '../api/client';
+import { useAuth } from '../AuthContext';
 import ProductCard from '../components/ProductCard';
 import type { Product } from '../types';
 
@@ -9,6 +10,7 @@ const inputClass =
 const badgeClass = 'mr-2 rounded px-2 py-0.5 text-xs font-bold text-white';
 
 export default function Admin() {
+  const { creds } = useAuth();
   const [products, setProducts] = useState<Product[] | null>(null);
   const [form, setForm] = useState({ name: '', price: '' });
   const [deleteId, setDeleteId] = useState('');
@@ -35,7 +37,7 @@ export default function Admin() {
   const handleCreate = (e: FormEvent) => {
     e.preventDefault();
     run(async () => {
-      const created = await api.createProduct(form.name, Number(form.price));
+      const created = await api.createProduct(form.name, Number(form.price), creds);
       setForm({ name: '', price: '' });
       setProducts((prev) => (prev ? [...prev, created] : [created]));
       return `POST: добавлен «${created.name}» (id ${created.id})`;
@@ -45,7 +47,7 @@ export default function Admin() {
   // DELETE — только админ
   const remove = (id: number) =>
     run(async () => {
-      await api.deleteProduct(id);
+      await api.deleteProduct(id, creds);
       setProducts((prev) => prev?.filter((p) => p.id !== id) ?? prev);
       return `DELETE: удалён товар id ${id}`;
     });

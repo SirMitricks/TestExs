@@ -1,46 +1,56 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { api } from './api/client';
+import { createContext, useContext, useState, type ReactNode } from 'react';
+import { api, type Credentials } from './api/client';
 import type { User } from './types';
 
 interface AuthContextValue {
   user: User | null;
-  loading: boolean;
+  creds: Credentials | null; // логин и пароль для запросов админа
   login: (login: string, password: string) => Promise<User>;
   register: (login: string, password: string) => Promise<User>;
-  logout: () => Promise<void>;
+  logout: () => void;
+}
+
+interface Saved {
+  user: User;
+  creds: Credentials;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+// Данные входа хранятся в localStorage до нажатия «Выйти»
+function loadSaved(): Saved | null {
+  try {
+    return JSON.parse(localStorage.getItem('auth') || 'null');
+  } catch {
+    return null;
+  }
+}
 
-  // При загрузке страницы спрашиваем сервер, есть ли активная сессия
-  useEffect(() => {
-    api
-      .me()
-      .then(setUser)
-      .catch(() => setUser(null))
-      .finally(() => setLoading(false));
-  }, []);
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [auth, setAuth] = useState<Saved | null>(loadSaved);
+
+  const save = (user: User, creds: Credentials) => {
+    setAuth({ user, creds });
+    try {
+      localStorage.setItem('auth', JSON.stringify({ user, creds }));
+    } catch {
+      /* localStorage недоступен — просто не запоминаем */
+    }
+    return user;
+  };
 
   const value: AuthContextValue = {
-    user,
-    loading,
-    login: async (l, p) => {
-      const u = await api.login(l, p);
-      setUser(u);
-      return u;
-    },
-    register: async (l, p) => {
-      const u = await api.register(l, p);
-      setUser(u);
-      return u;
-    },
-    logout: async () => {
-      await api.logout().catch(() => {});
-      setUser(null);
+    user: auth?.user ?? null,
+    creds: auth?.creds ?? null,
+    login: async (login, password) => save(await api.login(login, password), { login, password }),
+    register: async (login, password) => save(await api.register(login, password), { login, password }),
+    logout: () => {
+      setAuth(null);
+      try {
+        localStorage.removeItem('auth');
+      } catch {
+        /* ignore */
+      }
     },
   };
 
