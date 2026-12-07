@@ -50,6 +50,8 @@ npm run dev               # http://localhost:5000
 
 ### 3. Клиент
 
+Адрес сервера задан константой `API` в `client/src/App.tsx`.
+
 ```bash
 cd client
 npm install
@@ -59,11 +61,12 @@ npm run dev               # http://localhost:5173
 ## Структура
 
 ```
-db.sql                      таблицы users, products и тестовые данные
-server/index.js             весь бэкенд: Express, cors, pg, маршруты
-client/
-  src/AuthContext.tsx       текущий пользователь, логин и пароль (в localStorage до выхода)
-  src/components/           Header, AuthModal, ProductCard, ProtectedRoute
-  src/pages/Home.tsx        каталог карточек
-  src/pages/Admin.tsx       админ-панель с тремя запросами
+db.sql                 таблицы users, products и тестовые данные
+server/index.js        весь бэкенд: Express, cors, pg, маршруты
+client/src/
+  main.tsx             точка входа
+  App.tsx              шапка, маршруты, ProtectedRoute, каталог, карточка товара
+  AuthModal.tsx        окно входа и регистрации
+  Admin.tsx            админ-панель: GET / POST / DELETE
+  index.css            подключение Tailwind
 ```

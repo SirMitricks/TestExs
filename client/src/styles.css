@@ -1,8 +1,0 @@
-@import "tailwindcss";
-
-/* Свои цвета: используются как bg-accent, text-accent, bg-accent-dark и т.д. */
-@theme {
-  --color-accent: #c96442;
-  --color-accent-dark: #b4563a;
-  --color-accent-light: #f6e6df;
-}
